@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Gestión de Finanzas Personales</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-50">
+
+  <!-- ==================== PANTALLA DE AUTENTICACIÓN ==================== -->
+  
+  <div id="authScreen" class="min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-2xl p-8 w-full max-w-md">
+      
+      <!-- Logo y título -->
+      <div class="text-center mb-8">
+        <div class="text-4xl mb-4">💰</div>
+        <h1 class="text-3xl font-bold text-gray-800">FinanzasApp</h1>
+        <p class="text-gray-600 mt-2">Controla tu dinero de manera inteligente</p>
+      </div>
+
+      <!-- Tabs para login/registro -->
+      <div class="flex gap-4 mb-8">
+        <button class="auth-tab flex-1 py-2 px-4 rounded-lg font-semibold transition" id="loginTab" data-tab="login">
+          Iniciar Sesión
+        </button>
+        <button class="auth-tab flex-1 py-2 px-4 rounded-lg font-semibold transition" id="registerTab" data-tab="register">
+          Registrarse
+        </button>
+      </div>
+
+      <!-- Formulario de Login -->
+      <div id="loginForm" class="auth-form">
+        <div class="mb-4">
+          <label class="block text-gray-700 font-semibold mb-2">Usuario</label>
+          <input type="text" id="loginUsername" class="form-input w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Tu nombre de usuario">
+        </div>
+        <div class="mb-6">
+          <label class="block text-gray-700 font-semibold mb-2">Contraseña</label>
+          <input type="password" id="loginPassword" class="form-input w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Tu contraseña">
+        </div>
+        <button id="submitLogin" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition">
+          Entrar
+        </button>
+        <div id="loginMessage" class="mt-4 text-sm text-center hidden"></div>
+      </div>
+
+      <!-- Formulario de Registro -->
+      <div id="registerForm" class="auth-form hidden">
+        <div class="mb-4">
+          <label class="block text-gray-700 font-semibold mb-2">Usuario</label>
+          <input type="text" id="regUsername" class="form-input w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Crea tu nombre de usuario">
+        </div>
+        <div class="mb-4">
+          <label class="block text-gray-700 font-semibold mb-2">Email</label>
+          <input type="email" id="regEmail" class="form-input w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="tu@email.com">
+        </div>
+        <div class="mb-6">
+          <label class="block text-gray-700 font-semibold mb-2">Contraseña</label>
+          <input type="password" id="regPassword" class="form-input w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Mínimo 6 caracteres">
+        </div>
+        <button id="submitRegister" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition">
+          Registrarse
+        </button>
+        <div id="registerMessage" class="mt-4 text-sm text-center hidden"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== PANTALLA PRINCIPAL ==================== -->
+  
+  <div id="mainScreen" class="hidden">
+    
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="text-2xl">💰</div>
+          <h1 class="text-2xl font-bold text-gray-800">FinanzasApp</h1>
+        </div>
+        <div class="flex items-center gap-4">
+          <span id="userGreeting" class="text-gray-700 font-semibold"></span>
+          <button id="logoutBtn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-semibold transition">
+            Cerrar Sesión
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      
+      <!-- ==================== DASHBOARD ==================== -->
+      <div id="dashboardView" class="block">
+        
+        <!-- Tarjetas de Resumen -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          
+          <!-- Tarjeta de Ingresos -->
+          <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 shadow-md border-l-4 border-green-500">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-gray-600 font-semibold">Total Ingresos</p>
+                <p id="totalIngresos" class="text-3xl font-bold text-green-600 mt-2">$0</p>
+              </div>
+              <div class="text-3xl text-green-500">📈</div>
+            </div>
+          </div>
+
+          <!-- Tarjeta de Gastos -->
+          <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-6 shadow-md border-l-4 border-red-500">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-gray-600 font-semibold">Total Gastos</p>
+                <p id="totalGastos" class="text-3xl font-bold text-red-600 mt-2">$0</p>
+              </div>
+              <div class="text-3xl text-red-500">📉</div>
+            </div>
+          </div>
+
+          <!-- Tarjeta de Balance -->
+          <div id="balanceCard" class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 shadow-md border-l-4 border-blue-500">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-gray-600 font-semibold">Balance</p>
+                <p id="balance" class="text-3xl font-bold text-blue-600 mt-2">$0</p>
+              </div>
+              <div class="text-3xl">💳</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Filtros y Botones de Acción -->
+        <div class="bg-white rounded-lg p-6 shadow-md mb-8">
+          <div class="flex flex-wrap gap-4 items-end">
+            <div>
+              <label class="block text-gray-700 font-semibold mb-2">Desde</label>
+              <input type="date" id="filterDesde" class="px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-gray-700 font-semibold mb-2">Hasta</label>
+              <input type="date" id="filterHasta" class="px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+            </div>
+            <button id="applyFilters" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition">
+              <i class="fas fa-filter"></i> Filtrar
+            </button>
+            <button id="clearFilters" class="bg-gray-400 hover:bg-gray-500 text-white px-6 py-2 rounded-lg font-semibold transition">
+              Limpiar
+            </button>
+            <button id="openAddBtn" class="ml-auto bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-semibold transition flex items-center gap-2">
+              <i class="fas fa-plus"></i> Nuevo Movimiento
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs para Ingresos/Gastos -->
+        <div class="flex gap-4 mb-6">
+          <button type="button" class="movimiento-tab px-6 py-2 rounded-lg font-semibold transition border-b-2" id="tabIngresos" data-tab="ingresos">
+            📈 Ingresos
+          </button>
+          <button type="button" class="movimiento-tab px-6 py-2 rounded-lg font-semibold transition border-b-2" id="tabGastos" data-tab="gastos">
+            📉 Gastos
+          </button>
+          <button type="button" class="movimiento-tab px-6 py-2 rounded-lg font-semibold transition border-b-2" id="tabAnalisis" data-tab="analisis">
+            📊 Análisis
+          </button>
+        </div>
+
+        <!-- Tab de Ingresos -->
+        <div id="ingresosTab" class="movimiento-content block">
+          <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="p-6 border-b-2 border-gray-200">
+              <h3 class="text-xl font-bold text-gray-800">Movimientos de Ingresos</h3>
+            </div>
+            <div id="ingresosList" class="divide-y">
+              <p class="p-6 text-gray-500 text-center">Sin ingresos registrados</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab de Gastos -->
+        <div id="gastosTab" class="movimiento-content hidden">
+          <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="p-6 border-b-2 border-gray-200">
+              <h3 class="text-xl font-bold text-gray-800">Movimientos de Gastos</h3>
+            </div>
+            <div id="gastosList" class="divide-y">
+              <p class="p-6 text-gray-500 text-center">Sin gastos registrados</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab de Análisis -->
+        <div id="analisisTab" class="movimiento-content hidden">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-lg shadow-md p-6">
+              <h3 class="text-xl font-bold text-gray-800 mb-4">Ingresos por Categoría</h3>
+              <div id="ingresosByCategory" class="space-y-3">
+                <p class="text-gray-500 text-center">Sin datos</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6">
+              <h3 class="text-xl font-bold text-gray-800 mb-4">Gastos por Categoría</h3>
+              <div id="gastosByCategory" class="space-y-3">
+                <p class="text-gray-500 text-center">Sin datos</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ==================== MODAL PARA AÑADIR/EDITAR MOVIMIENTO ==================== -->
+  
+  <div id="movimientoModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-lg p-8 w-full max-w-md">
+      <h2 id="modalTitle" class="text-2xl font-bold text-gray-800 mb-6">Nuevo Movimiento</h2>
+
+      <div class="mb-4">
+        <label class="block text-gray-700 font-semibold mb-2">Tipo</label>
+        <select id="tipoMovimiento" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+          <option value="ingreso">Ingreso</option>
+          <option value="gasto">Gasto</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-gray-700 font-semibold mb-2">Categoría</label>
+        <select id="categoriaMovimiento" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"></select>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-gray-700 font-semibold mb-2">Monto</label>
+        <input type="number" id="montoMovimiento" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="0.00" step="0.01" min="0">
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-gray-700 font-semibold mb-2">Descripción</label>
+        <textarea id="descripcionMovimiento" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Detalles del movimiento" rows="3"></textarea>
+      </div>
+
+      <div class="mb-6">
+        <label class="block text-gray-700 font-semibold mb-2">Fecha</label>
+        <input type="date" id="fechaMovimiento" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+      </div>
+
+      <div id="modalMessage" class="mb-4 text-sm text-center hidden"></div>
+
+      <div class="flex gap-4">
+        <button id="guardarMovimiento" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition">
+          Guardar
+        </button>
+        <button id="cerrarModal" class="flex-1 bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-lg transition">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/DataModel.js"></script>
+  <script src="js/UIController.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
